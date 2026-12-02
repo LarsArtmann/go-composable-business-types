@@ -26,14 +26,35 @@ jobs:
           go-version: "1.27"
           cache: true
 
+      - name: Resolve tag
+        id: tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # "vX.Y.Z" is the root module; "sub/vX.Y.Z" is a sub-module.
+          semver="${TAG##*/}"
+          case "$TAG" in
+            */*) module_dir="${TAG%/*}" ;;
+            *) module_dir="." ;;
+          esac
+          echo "SEMVER=${semver#v}" >> "$GITHUB_OUTPUT"
+          echo "MODULE_DIR=${module_dir}" >> "$GITHUB_OUTPUT"
+          echo "PRERELEASE=${semver#v}" | grep -Eq '0\.[0-9]+\.[0-9]+$|alpha|beta|rc' \
+            && echo "PRERELEASE=true" >> "$GITHUB_OUTPUT" \
+            || echo "PRERELEASE=false" >> "$GITHUB_OUTPUT"
+
       - name: Run tests
+        working-directory: ${{ steps.tag.outputs.MODULE_DIR }}
+        env:
+          GOWORK: "off"
         run: go test -race ./...
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: v1.64
+          version: v2.15.0
           args: --timeout=5m
+          working-directory: ${{ steps.tag.outputs.MODULE_DIR }}
 
       - name: Run go generate
         run: go generate ./...
@@ -46,23 +67,31 @@ jobs:
             exit 1
           fi
 
-      - name: Install git-cliff
-        uses: aaronger/git-cliff-action@v1
-        with:
-          config: cliff.toml
-          output: release_body.md
-
-      - name: Extract version
-        id: version
-        run: echo "VERSION=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+      - name: Extract release notes from CHANGELOG
+        env:
+          SEMVER: ${{ steps.tag.outputs.SEMVER }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Release notes are the matching CHANGELOG section; fall back to the
+          # annotated tag message when the section is missing.
+          {
+            awk -v s="## [${SEMVER}]" '
+              index($0, s) == 1 { found = 1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md
+          } > release_body.md
+          if ! grep -q '[^[:space:]]' release_body.md; then
+            git tag -l --format='%(contents)' "$TAG" > release_body.md
+          fi
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
-          name: v${{ steps.version.outputs.VERSION }}
+          name: ${{ github.ref_name }}
           body_path: release_body.md
           draft: false
-          prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') || contains(github.ref_name, 'rc') }}
+          prerelease: ${{ steps.tag.outputs.PRERELEASE == 'true' }}
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
