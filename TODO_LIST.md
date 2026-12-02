@@ -15,10 +15,11 @@
 
 ## High Impact
 
-| Task                                                | Status | Impact | Effort | Evidence                                                                                                         |
-| --------------------------------------------------- | ------ | ------ | ------ | ---------------------------------------------------------------------------------------------------------------- |
-| Fix projectcore JSON v2 test failure                | TODO   | High   | 30min  | `projectcore/project_core_test.go:144`, nil vs empty slice for tags after json v2 migration                      |
-| Resolve go.mod version vs encoding/json v2 mismatch | TODO   | High   | 30min  | `go.mod` says `go 1.26.4` but code imports `encoding/json/v2`; requires `GOEXPERIMENT=jsonv2` or bump to Go 1.27 |
+| Task                                                | Status | Impact | Effort | Evidence                                                                                                                                                                                                                                                                                                                                            |
+| --------------------------------------------------- | ------ | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fix projectcore JSON v2 test failure                | TODO   | High   | 30min  | `projectcore/project_core_test.go:144`, nil vs empty slice for tags after json v2 migration                                                                                                                                                                                                                                                         |
+| Resolve go.mod version vs encoding/json v2 mismatch | TODO   | High   | 30min  | `go.mod` says `go 1.26.4` but code imports `encoding/json/v2`; requires `GOEXPERIMENT=jsonv2` or bump to Go 1.27                                                                                                                                                                                                                                    |
+| Repair flake checks' hermetic module resolution     | TODO   | High   | 2h     | `mkGoCheck` uses an empty `GOMODCACHE=$(mktemp -d)` + `go mod download` over the network — fails offline (`dial tcp: lookup proxy.golang.org ... refused`, 2026-11-25); vendor per module or adopt mkPreparedSource FODs. The stale `./go.work` fileset entry (module deleted in 403c69b) was removed 2026-11-25 alongside the `iban` module wiring |
 
 ## Medium Impact
 

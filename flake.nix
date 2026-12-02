@@ -25,6 +25,10 @@
         GOEXPERIMENT = "jsonv2";
         GOPRIVATE = "github.com/LarsArtmann/*,github.com/larsartmann/*";
         GONOSUMDB = "github.com/LarsArtmann/*,github.com/larsartmann/*";
+        # The root and iban modules declare go 1.27; GOTOOLCHAIN=local makes a
+        # version mismatch fail loudly instead of attempting a sandboxed
+        # toolchain download (no network).
+        GOTOOLCHAIN = "local";
       };
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
@@ -51,7 +55,6 @@
             fileset = pkgs.lib.fileset.unions [
               ./go.mod
               ./go.sum
-              ./go.work
               ./actor
               ./bounded
               ./enums
@@ -68,6 +71,7 @@
               ./nanoid
               ./locale
               ./money
+              ./iban
               ./datapoint
               ./examples
             ];
@@ -80,20 +84,26 @@
             }:
             pkgs.runCommand name
               {
-                nativeBuildInputs = [ pkgs.go_1_26 ];
+                nativeBuildInputs = [ pkgs.go_1_27 ];
                 src = goSrc;
               }
               ''
                 export HOME=$(mktemp -d)
                 export GOMODCACHE=$(mktemp -d)
                 ${pkgs.lib.concatLines (pkgs.lib.mapAttrsToList (k: v: "export ${k}=${v}") goEnvVars)}
-                cp -r $src/. .
-                chmod -R u+w .
+                # Work in a subdirectory: Go >= 1.24 refuses a go.mod in the
+                # system temp root (/build) with "ignoring go.mod in system
+                # temp root", which silently broke every module command.
+                mkdir repo
+                cp -r $src/. repo/
+                chmod -R u+w repo
+                cd repo
 
                 go mod download
                 cd nanoid && go mod download && cd ..
                 cd locale && go mod download && cd ..
                 cd money && go mod download && cd ..
+                cd iban && go mod download && cd ..
                 cd datapoint && go mod download && cd ..
                 cd examples && go mod download && cd ..
 
@@ -114,7 +124,7 @@
           devShells.default = pkgs.mkShell {
             packages = builtins.attrValues {
               inherit (pkgs)
-                go_1_26
+                go_1_27
                 golangci-lint
                 gofumpt
                 golines
@@ -127,7 +137,7 @@
 
           devShells.ci = pkgs.mkShellNoCC {
             packages = [
-              pkgs.go_1_26
+              pkgs.go_1_27
               pkgs.golangci-lint
             ];
 
@@ -143,6 +153,7 @@
                 (cd nanoid && go build ./...) || exit 1
                 (cd locale && go build ./...) || exit 1
                 (cd money && go build ./...) || exit 1
+                (cd iban && go build ./...) || exit 1
                 (cd datapoint && go build ./...) || exit 1
                 (cd examples && go build ./...) || exit 1
                 touch $out
@@ -158,6 +169,7 @@
                 (cd nanoid && go test -race ./...) >> "$TEST_OUT" 2>&1 || RC=1
                 (cd locale && go test -race ./...) >> "$TEST_OUT" 2>&1 || RC=1
                 (cd money && go test -race ./...) >> "$TEST_OUT" 2>&1 || RC=1
+                (cd iban && go test -race ./...) >> "$TEST_OUT" 2>&1 || RC=1
                 (cd datapoint && go test -race ./...) >> "$TEST_OUT" 2>&1 || RC=1
                 cat "$TEST_OUT" > $out
                 rm "$TEST_OUT"
@@ -176,6 +188,7 @@
                   (cd nanoid && ${golangci-lint} run ./...) || exit 1
                   (cd locale && ${golangci-lint} run ./...) || exit 1
                   (cd money && ${golangci-lint} run ./...) || exit 1
+                  (cd iban && ${golangci-lint} run ./...) || exit 1
                   (cd datapoint && ${golangci-lint} run ./...) || exit 1
                   (cd examples && ${golangci-lint} run ./...) || exit 1
                   touch $out

@@ -8,7 +8,7 @@ Build the best possible data types for Lars Artmann's Golang applications, lever
 
 ## Multi-Module Workspace
 
-This library uses a Go workspace (`go.work`) with 6 semi-independent sub-modules for dependency isolation:
+This library ships 7 semi-independent sub-modules for dependency isolation (the `go.work` file was removed in 403c69b — modules consume each other as published versions):
 
 | Module    | Directory      | External Deps         | Purpose                                                                                                                                               |
 | --------- | -------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,6 +16,7 @@ This library uses a Go workspace (`go.work`) with 6 semi-independent sub-modules
 | nanoid    | `./nanoid/`    | sixafter/nanoid       | URL-safe unique identifiers                                                                                                                           |
 | locale    | `./locale/`    | golang.org/x/text     | BCP 47 language tags                                                                                                                                  |
 | money     | `./money/`     | bojanz/currency       | ISO 4217 currency                                                                                                                                     |
+| iban      | `./iban/`      | code.pfad.fr/swift    | Validated IBAN/BIC (mod-97 + national format; private-value wrappers, JSON v2 + sql.Scanner/Valuer)                                                   |
 | datapoint | `./datapoint/` | go-branded-id, nanoid | Self-contained data units with audit trail                                                                                                            |
 | examples  | `./examples/`  | —                     | Usage examples                                                                                                                                        |
 
@@ -45,7 +46,7 @@ go generate ./...
 Each sub-module must be built/tested separately:
 
 ```bash
-for d in nanoid locale money datapoint examples; do (cd $d && GOEXPERIMENT=jsonv2 go test -race ./...); done
+for d in nanoid locale money iban datapoint examples; do (cd $d && GOEXPERIMENT=jsonv2 go test -race ./...); done
 ```
 
 ## Dependencies
@@ -61,6 +62,7 @@ Sub-modules:
 - `github.com/sixafter/nanoid` - FIPS-140 compatible NanoID (nanoid module only)
 - `golang.org/x/text` - BCP 47 locale support (locale module only)
 - `github.com/bojanz/currency` - ISO 4217 currency (money module only)
+- `code.pfad.fr/swift` - IBAN/BIC validation (iban module only)
 
 ## Package Structure (Go 1.26 Multi-Module Selective Imports)
 

@@ -58,9 +58,10 @@
 
 ## Money and Currency
 
-| Feature          | Status           | Notes                                             |
-| ---------------- | ---------------- | ------------------------------------------------- |
-| Money (ISO 4217) | FULLY_FUNCTIONAL | `money/money.go`; via bojanz/currency; sub-module |
+| Feature          | Status           | Notes                                                                                                                                        |
+| ---------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Money (ISO 4217) | FULLY_FUNCTIONAL | `money/money.go`; via bojanz/currency; sub-module                                                                                            |
+| IBAN / BIC       | FULLY_FUNCTIONAL | `iban/iban.go`; mod-97 + national-format validation via code.pfad.fr/swift; private-value wrappers, JSON v2 + sql.Scanner/Valuer; sub-module |
 
 ## Locale
 
