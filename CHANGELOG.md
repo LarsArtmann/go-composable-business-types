@@ -5,7 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
-### Changed- CI lint stack raised to v2.15.0 (action `version:` pin, was v2.14.0), with the errorfamily `wrapcheck` exemption added to `.golangci.yml` (`- go-error-family.` import-path sig — the fleet convention; v2.15's signature-based wrapcheck otherwise flags errorfamily constructors as unwrapped externals). Verified green locally with the v2.15.0 binary across the root and the nanoid, locale, money, datapoint, and examples sub-modules.
+
+### Added
+
+- Nothing yet.
+
+### Fixed
+
+- Nothing yet.
+
+## [0.8.0] - 2026-12-02
+
+> New in this cycle: the `iban` sub-module ships as **v0.8.0**. The other
+> sub-modules are unchanged since v0.6.0 and are not re-tagged.
+
+### Added
+
+- `iban` sub-module with validated `IBAN` and `BIC` value types: ISO 7064 mod-97
+  check digits plus national format check (via `code.pfad.fr/swift`), private-value
+  wrappers, electronic `String()` form for JSON and SQL (`sql.Scanner`/`driver.Valuer`),
+  and a log-safe `Masked()` form.
+
+### Changed
+
+- CI lint stack raised to v2.15.0 (action `version:` pin, was v2.14.0), with the errorfamily `wrapcheck` exemption added to `.golangci.yml` (`- go-error-family.` import-path sig — the fleet convention; v2.15's signature-based wrapcheck otherwise flags errorfamily constructors as unwrapped externals). Verified green locally with the v2.15.0 binary across the root and the nanoid, locale, money, datapoint, and examples sub-modules.
+- Updated `go-branded-id` to v0.7.1.
+
+## [0.7.1] - 2026-11-04
+
+Maintenance release: no new API.
+
+### Changed
+
+- Upgraded Go runtime and module dependencies across all modules; CI toolchains aligned with the Go 1.27 module floor.
+- Converged the golangci-lint configuration.
+
+### Fixed
+
+- `types`: simplified time handling and hardened SQL scan/valuer paths.
+- `scanutil`: stricter scanning of unsupported source types.
 ## [0.7.0] - 2026-07-23
 
 > Sub-modules (`nanoid`, `locale`, `money`, `datapoint`, `examples`) ship as **v0.6.0** in this cycle.

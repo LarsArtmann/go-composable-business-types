@@ -84,6 +84,7 @@ func TestIBANAccessors(t *testing.T) {
 	}
 
 	hasStars := false
+
 	for _, r := range masked {
 		if r == '*' {
 			hasStars = true

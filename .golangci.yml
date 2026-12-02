@@ -360,6 +360,9 @@ linters:
       - path: scanutil/
         linters:
           - nilnil
+      - path: iban/
+        linters:
+          - recvcheck
       - path: _test\.go
         text: unused
         linters:

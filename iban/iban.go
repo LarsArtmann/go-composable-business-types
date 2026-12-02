@@ -19,9 +19,19 @@ package iban
 import (
 	"database/sql/driver"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 
 	"code.pfad.fr/swift"
+)
+
+var (
+	errIBANScanNil     = errors.New("iban: scan: nil source into non-optional IBAN")
+	errIBANScanType    = errors.New("iban: scan: expected string")
+	errBICScanNil      = errors.New("bic: scan: nil source into non-optional BIC")
+	errBICScanType     = errors.New("bic: scan: expected string")
+	errIBANMarshalJSON = errors.New("iban: marshal JSON")
+	errBICMarshalJSON  = errors.New("bic: marshal JSON")
 )
 
 // IBAN is an International Bank Account Number validated at construction
@@ -67,7 +77,12 @@ func (i IBAN) CountryCode() string {
 
 // MarshalJSON encodes the electronic form as a JSON string.
 func (i IBAN) MarshalJSON() ([]byte, error) {
-	return json.Marshal(i.String())
+	b, err := json.Marshal(i.String())
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errIBANMarshalJSON, err)
+	}
+
+	return b, nil
 }
 
 // UnmarshalJSON parses a JSON string through the same validation as NewIBAN.
@@ -95,12 +110,12 @@ func (i IBAN) Value() (driver.Value, error) {
 // Scan implements sql.Scanner; an empty string scans as the zero IBAN.
 func (i *IBAN) Scan(src any) error {
 	if src == nil {
-		return fmt.Errorf("iban: scan: nil source into non-optional IBAN")
+		return errIBANScanNil
 	}
 
 	s, ok := src.(string)
 	if !ok {
-		return fmt.Errorf("iban: scan: expected string, got %T", src)
+		return fmt.Errorf("%w, got %T", errIBANScanType, src)
 	}
 
 	v, err := NewIBAN(s)
@@ -141,7 +156,12 @@ func (b BIC) CountryCode() string {
 
 // MarshalJSON encodes the BIC as a JSON string.
 func (b BIC) MarshalJSON() ([]byte, error) {
-	return json.Marshal(b.String())
+	data, err := json.Marshal(b.String())
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errBICMarshalJSON, err)
+	}
+
+	return data, nil
 }
 
 // UnmarshalJSON parses a JSON string through the same validation as NewBIC.
@@ -169,12 +189,12 @@ func (b BIC) Value() (driver.Value, error) {
 // Scan implements sql.Scanner; an empty string scans as the zero BIC.
 func (b *BIC) Scan(src any) error {
 	if src == nil {
-		return fmt.Errorf("bic: scan: nil source into non-optional BIC")
+		return errBICScanNil
 	}
 
 	s, ok := src.(string)
 	if !ok {
-		return fmt.Errorf("bic: scan: expected string, got %T", src)
+		return fmt.Errorf("%w, got %T", errBICScanType, src)
 	}
 
 	v, err := NewBIC(s)
