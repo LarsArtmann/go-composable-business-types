@@ -5,7 +5,7 @@ go 1.27
 tool github.com/abice/go-enum
 
 require (
-	github.com/larsartmann/go-branded-id v0.7.1
+	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/stretchr/testify v1.12.1
 )
 
