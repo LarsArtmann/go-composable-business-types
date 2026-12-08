@@ -3,7 +3,7 @@ module github.com/larsartmann/go-composable-business-types/examples
 go 1.27
 
 require (
-	github.com/larsartmann/go-branded-id v0.7.0
+	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/larsartmann/go-composable-business-types v0.7.0
 	github.com/larsartmann/go-composable-business-types/datapoint v0.6.0
 	github.com/larsartmann/go-composable-business-types/nanoid v0.6.0
